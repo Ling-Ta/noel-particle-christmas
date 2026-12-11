@@ -4,6 +4,8 @@ The web artwork has no third-party runtime JavaScript dependencies or external a
 
 The Windows EXE redistributes these unmodified Microsoft.Web.WebView2 **1.0.4370.26** SDK components:
 
+The EXE also embeds the project license and both third-party texts below. On startup it writes readable copies under `%LOCALAPPDATA%\NoelParticleChristmas\Licenses`, so these notices remain available when the EXE is copied by itself.
+
 - `Microsoft.Web.WebView2.Core.dll`
 - `Microsoft.Web.WebView2.WinForms.dll`
 - `WebView2Loader.dll` (Windows x64)

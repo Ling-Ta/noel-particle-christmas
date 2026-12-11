@@ -34,6 +34,9 @@ $args = @('/nologo','/target:winexe','/platform:x64','/optimize+','/debug-',
     "/resource:$forms,Noel.Microsoft.Web.WebView2.WinForms.dll",
     "/resource:$loader,Noel.WebView2Loader.dll",
     "/resource:$(Join-Path $root 'assets/noel.ico'),Noel.icon.ico",
+    "/resource:$(Join-Path $root 'LICENSE'),Noel.LICENSE.txt",
+    "/resource:$(Join-Path $root 'third-party/WebView2-LICENSE.txt'),Noel.WebView2-LICENSE.txt",
+    "/resource:$(Join-Path $root 'third-party/WebView2-NOTICE.txt'),Noel.WebView2-NOTICE.txt",
     (Join-Path $root 'desktop/Program.cs'))
 & $compiler @args
 if ($LASTEXITCODE -ne 0) { throw 'Windows compilation failed.' }

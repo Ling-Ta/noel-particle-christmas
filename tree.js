@@ -253,13 +253,12 @@ for(const [index,x] of [[0,-24],[1,35],[2,94]]){
   thread([[root-2,y+47],[root-8,y+51],[root-10,y+55]],7,.8);
   thread([[root-2,y+52],[root+6,y+55],[root+8,y+60]],7,.8);
  }
- // Dark eyes, collar, gilded bells and a ruby lead nose.
+ // Dark eyes and noses, collars and gilded bells on unnamed reindeer.
  point(x+26,y+37,2,9,1,2,0,0);
  thread([[x+15,y+28],[x+23,y+24]],8,2.2);
  thread([[x-3,y+21],[x+2,y+4]],8,1.5);
  for(let k=0;k<3;k++)ellipse(x+16+k*2,y+26-k*1.2,1.1,1.4,7,24,.95);
- ellipse(x+35,y+33,1.8,1.8,index===2?8:9,45,.9);
- if(index===2)point(x+35,y+33,1,8,1,3,0,0);
+ ellipse(x+35,y+33,1.8,1.8,9,45,.9);
 }
 
 // A miniature Christmas express circles the parcels on a shallow oval track.

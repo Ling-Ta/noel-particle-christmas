@@ -14,8 +14,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("Ling-Ta")]
 [assembly: AssemblyProduct("Noel Particle Christmas")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Ling-Ta")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 internal static class Program
 {
@@ -49,6 +49,11 @@ internal static class Program
             DataDirectory = TestDirectory == null
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NoelParticleChristmas")
                 : Path.Combine(TestDirectory, "runtime");
+            // Keep license texts with every standalone EXE, including offline copies.
+            string licenses = Path.Combine(DataDirectory, "Licenses");
+            Directory.CreateDirectory(licenses);
+            foreach (string name in new[] { "LICENSE.txt", "WebView2-LICENSE.txt", "WebView2-NOTICE.txt" })
+                File.WriteAllBytes(Path.Combine(licenses, name), Resource("Noel." + name));
             string native = Path.Combine(DataDirectory, "sdk-1.0.4370.26-x64");
             Directory.CreateDirectory(native);
             byte[] loader = Resource("Noel.WebView2Loader.dll");

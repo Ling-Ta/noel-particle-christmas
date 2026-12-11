@@ -1,6 +1,6 @@
 <div align="center">
 
-# Noël · 粒子圣诞
+# Noël · 粒子圣诞 by Ling-Ta
 
 [English](README.md) · **简体中文**
 
@@ -91,5 +91,7 @@ powershell -File tools/build-windows.ps1
 项目署名仅使用 GitHub 账户名。发布内容不包含开发机器路径、私人联系方式、凭据、缓存或本地测试日志。
 
 ## 致谢
+
+作品、系统字体、图标和依赖的来源见[素材来源与权利说明](ASSET_SOURCES.md)。单文件 HTML 内含项目许可证。EXE 内置项目许可证及未经修改的 WebView2 声明，启动时会将可阅读的副本写入 `%LOCALAPPDATA%\NoelParticleChristmas\Licenses`。
 
 视觉方向延续 **Ling-Ta** 的另一个项目 [Eternal Rose Code](https://github.com/Ling-Ta/eternal-rose-code) 中代码与粒子画面并置的表现方式。圣诞场景、挂饰和人物均通过代码生成，无需图库素材、外部音乐或远程图片。
