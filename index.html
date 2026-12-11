@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Noël — Particle Light Show</title>
+<style>
+:root{color-scheme:dark;background:#030811;color:#c4deef;font-family:"Segoe UI Variable Text","Segoe UI",Arial,sans-serif;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;overflow:hidden}
+main{height:100svh;display:grid;grid-template-columns:clamp(236px,21.5vw,320px) minmax(0,1fr)}
+aside{--ink:#94b4c5;--syntax-blue:#86bdce;--syntax-gold:#c6b497;--syntax-lilac:#b4a5c9;position:relative;min-width:0;overflow:hidden;background:linear-gradient(115deg,#070e19 0%,#030811 100%);outline:none;isolation:isolate}
+aside:before{content:"";position:absolute;right:0;top:6%;bottom:6%;width:1px;background:linear-gradient(transparent,#91d6ee28 35%,#dbc69d24 65%,transparent);pointer-events:none}
+aside:after{content:"";position:absolute;right:0;top:18%;height:64%;width:22px;background:radial-gradient(ellipse at right,#69badb08,transparent 70%);pointer-events:none}
+aside:focus-visible:before{background:linear-gradient(transparent,#b5e3f16b,transparent)}
+aside[data-palette="2"]{--syntax-blue:#cab3ce;--syntax-gold:#dcc1b1;--syntax-lilac:#d6a3bc}
+.editor{height:100%;overflow:hidden;mask-image:linear-gradient(transparent,#000 7%,#000 90%,transparent);opacity:.88;cursor:default}
+#lines{will-change:transform;padding:34px 0 0;user-select:text}
+.source-copy{display:flow-root;padding-bottom:26px}
+.source-block{margin:0 0 30px;padding:0 18px 0 clamp(12px,1.1vw,18px)}
+.line{display:flex;align-items:baseline;gap:12px;min-height:24px;font:400 clamp(9px,.74vw,11px)/24px "Cascadia Code",Consolas,monospace;color:var(--ink)}
+.number{flex:0 0 23px;color:#405869;font-size:.84em;font-variant-numeric:tabular-nums;user-select:none;text-align:right}
+.code-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;letter-spacing:-.015em}
+.syntax-comment{color:#527f87}.syntax-keyword{color:var(--syntax-lilac)}.syntax-function{color:var(--syntax-blue)}.syntax-number,.syntax-string{color:var(--syntax-gold)}
+.code-text::selection,.code-text ::selection{background:#5f9bb342;color:#e9f6ff}
+.stage{position:relative;min-width:0;overflow:hidden;background:#030811}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#tree{touch-action:none;cursor:grab;outline:none}#tree:active{cursor:grabbing}
+#tree:focus-visible{outline:1px solid #a8d5ed66;outline-offset:-5px}
+#fx{pointer-events:none;mix-blend-mode:screen}
+.controls{position:absolute;z-index:4;right:max(18px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px}
+.controls button{position:relative;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#a7c7da;display:grid;place-items:center;cursor:pointer;opacity:.48;transition:opacity .25s,background .25s,color .25s}
+.controls:hover button,.controls:focus-within button{opacity:1}
+.controls button:hover{color:#f4fbff;background:#6bacc418}
+.controls button:focus-visible{outline:1px solid #a7dfff;outline-offset:3px}
+.controls button.active{color:#e3cba7}
+.controls svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.controls button:after{content:attr(data-label);position:absolute;right:48px;white-space:nowrap;pointer-events:none;padding:7px 10px;font:400 11px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:.045em;color:#deecf3;background:#091523e8;border-radius:5px;opacity:0;transition:opacity .15s}
+.controls button:hover:after,.controls button:focus-visible:after{opacity:1}
+.toast{position:absolute;top:max(22px,env(safe-area-inset-top));left:12%;width:76%;text-align:center;pointer-events:none;font:300 12px/1.5 "Segoe UI",Arial,sans-serif;letter-spacing:.075em;color:#dcefff;text-shadow:0 0 12px #6199f4}
+.error{position:absolute;inset:30%;font-size:14px;line-height:2}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#app:fullscreen{width:100%;height:100%}
+@media(max-width:1000px){main{display:block}aside{display:none}.stage{height:100svh}}
+@media(max-width:600px){.controls{right:max(4px,env(safe-area-inset-right));gap:3px}.controls button{width:40px;height:40px;opacity:.64}.controls svg{width:16px;height:16px}.toast{font-size:11px;top:max(16px,env(safe-area-inset-top))}}
+@media(max-height:540px) and (min-aspect-ratio:1/1){main{display:block}aside{display:none}.stage{height:100svh}.controls{gap:2px}.controls button{width:36px;height:36px}.toast{top:12px}}
+@media(prefers-reduced-motion:reduce){.controls button,.controls button:after{transition:none}}
+</style>
+<main id="app"><aside aria-label="Particle geometry code"><div class="editor"><div id="lines"></div></div></aside><section class="stage" aria-label="Interactive Christmas particle light show"><canvas id="tree" tabindex="0" aria-label="Drag to orbit. Touch ornaments, bells and gifts for a little magic. Press F for fireworks."></canvas><canvas id="fx" aria-hidden="true"></canvas><span class="sr">Merry Christmas</span><div id="toast" class="toast" aria-live="polite"></div><div class="controls" role="toolbar" aria-label="Light show controls">
+<button id="lights" class="active" aria-label="Toggle lights" aria-pressed="true" data-label="Lights · L"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="5"/><path d="M9 15v4h6v-4M10 22h4M12 1v1M3 5l2 1M21 5l-2 1M2 12h2M20 12h2"/></svg></button>
+<button id="color" aria-label="Change palette" data-label="Palette · Space"><svg viewBox="0 0 24 24"><path d="M20 13a9 9 0 1 0-8 8c3 0 1-4 3-5 1-1 5 1 5-3Z"/><circle cx="7" cy="10" r="1"/><circle cx="11" cy="6" r="1"/><circle cx="16" cy="8" r="1"/></svg></button>
+<button id="burst" aria-label="Launch finale" data-label="Finale · F"><svg viewBox="0 0 24 24"><path d="m12 2 1.8 7L21 12l-7.2 2L12 22l-2-8-7-2 7-3ZM20 2v4M18 4h4"/></svg></button>
+<button id="grow" aria-label="Replay opening" data-label="Replay · R"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 3v7h7"/></svg></button>
+<button id="pause" aria-label="Pause show" aria-pressed="false" data-label="Pause"><svg viewBox="0 0 24 24"><path id="pauseShape" d="M8 5v14M16 5v14"/></svg></button>
+<button id="full" aria-label="Toggle fullscreen" data-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div><p class="error" id="error" hidden>WebGL could not start. Please open this artwork in Edge or Chrome.</p></section></main>
+<script src="source-panel.js"></script><script src="scene-details.js"></script><script src="show-fx.js"></script><script src="tree.js"></script></html>
