@@ -1,15 +1,13 @@
-# Third-party components / 第三方组件
+# Third-party notices / 第三方声明
 
-The web artwork has no third-party runtime JavaScript dependencies or external assets.
-
-The Windows EXE redistributes these unmodified Microsoft.Web.WebView2 **1.0.4370.26** SDK components:
-
-The EXE also embeds the project license and both third-party texts below. On startup it writes readable copies under `%LOCALAPPDATA%\NoelParticleChristmas\Licenses`, so these notices remain available when the EXE is copied by itself.
+The Windows app includes these unmodified **Microsoft.Web.WebView2 1.0.4370.26** SDK libraries:
 
 - `Microsoft.Web.WebView2.Core.dll`
 - `Microsoft.Web.WebView2.WinForms.dll`
-- `WebView2Loader.dll` (Windows x64)
+- `WebView2Loader.dll` (x64)
 
-Their original [license](third-party/WebView2-LICENSE.txt) and [third-party notices](third-party/WebView2-NOTICE.txt) are included. These notices also accompany the Windows release ZIP. The separately installed Microsoft Edge WebView2 Runtime is not bundled with this project.
+[Original license](third-party/WebView2-LICENSE.txt) · [Original notices](third-party/WebView2-NOTICE.txt)
 
-网页作品不依赖第三方 JavaScript 运行库或外部素材。Windows EXE 内含上述未经修改的 WebView2 SDK 组件；原始许可证及第三方声明随仓库和 Windows 发布压缩包一同提供。Microsoft Edge WebView2 Runtime 需单独安装，不随本项目分发。
+These texts are included in the EXE and ZIP. From v1.0.1, the EXE writes license copies to `%LOCALAPPDATA%\NoelParticleChristmas\Licenses` on startup. The WebView2 Runtime is installed separately. This project is not affiliated with Microsoft.
+
+Windows 版包含上述未经修改的 SDK 库，保留原始许可证与声明。EXE 和 ZIP 均附带这些文本；从 v1.0.1 起，EXE 启动时会将副本写入上述目录。WebView2 Runtime 需单独安装，本项目与微软无隶属关系。
