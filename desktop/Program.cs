@@ -15,7 +15,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Noel Particle Christmas")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Ling-Ta")]
 [assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.1")]
+[assembly: AssemblyInformationalVersion("1.0.1-dpi-local")]
 
 internal static class Program
 {
@@ -98,7 +99,7 @@ internal sealed class ArtworkWindow : Form
 
     public ArtworkWindow()
     {
-        Text = "Noël — Particle Christmas";
+        Text = "Noël — Particle Christmas · DPI";
         ClientSize = new Size(1280, 800);
         MinimumSize = new Size(360, 420);
         BackColor = Color.FromArgb(3, 8, 17);

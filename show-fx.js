@@ -17,8 +17,8 @@ class ChristmasFX {
   this.celebrate(x,y,time);this.snowPulse=time;return true;
  }
  draw(time,finale,view,lights,introTime=time){
-  const canvas=this.canvas,c=this.ctx,w=view.w,h=view.h,dpr=Math.min(devicePixelRatio||1,1.75);
-  if(w!==this.width||h!==this.height){canvas.width=w*dpr;canvas.height=h*dpr;this.width=w;this.height=h}
+  const canvas=this.canvas,c=this.ctx,w=view.w,h=view.h,dpr=Math.min(devicePixelRatio||1,1.25);
+  if(w!==this.width||h!==this.height||dpr!==this.dpr){this.dpr=dpr;canvas.width=w*dpr;canvas.height=h*dpr;this.width=w;this.height=h}
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.globalCompositeOperation="lighter";
   const unit=h/(2*view.zoom),cx=w*.5,cy=h*.5;
   const project=(x,y)=>[cx+x*unit,cy-((y-26)/view.zoom+view.shift)*h*.5];

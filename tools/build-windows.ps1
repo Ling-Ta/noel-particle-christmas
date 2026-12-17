@@ -24,7 +24,7 @@ $core = Join-Path $sdk 'lib/net462/Microsoft.Web.WebView2.Core.dll'
 $forms = Join-Path $sdk 'lib/net462/Microsoft.Web.WebView2.WinForms.dll'
 $loader = Join-Path $sdk 'runtimes/win-x64/native/WebView2Loader.dll'
 $exe = Join-Path $root 'portable/Noel-Particle-Christmas.exe'
-$args = @('/nologo','/target:winexe','/platform:x64','/optimize+','/debug-',
+$args = @('/nologo','/codepage:65001','/target:winexe','/platform:x64','/optimize+','/debug-',
     "/out:$exe",'/reference:System.dll','/reference:System.Core.dll','/reference:System.Drawing.dll','/reference:System.Windows.Forms.dll',
     "/reference:$core","/reference:$forms",
     "/win32manifest:$(Join-Path $root 'desktop/app.manifest')",

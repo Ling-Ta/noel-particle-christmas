@@ -1,7 +1,9 @@
 "use strict";
 (()=>{
-const canvas=document.querySelector("#tree"),gl=canvas.getContext("webgl",{alpha:false,antialias:true,preserveDrawingBuffer:true});
-if(!gl){document.querySelector("#error").hidden=false;return}
+const canvas=document.querySelector("#tree"),gl=location.hash==="#canvas2d"?null:canvas.getContext("webgl",{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:true});
+const ctx2d=gl?null:canvas.getContext("2d",{alpha:false});
+if(!gl&&!ctx2d){document.querySelector("#error").hidden=false;return}
+canvas.dataset.renderer=gl?"webgl":"canvas2d";
 const TAU=Math.PI*2,points=[],ornaments=[];let seed=251224;
 const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 const range=(a,b)=>a+(b-a)*random();
@@ -307,6 +309,95 @@ for(let puff=0;puff<16;puff++)for(let j=0;j<30;j++){
  point(Math.cos(a)*r,Math.sin(a)*r,range(-1,1),3,random(),range(.45,.85),puff/16,random()*TAU);
 }
 
+// Render a smaller deterministic sample of the same geometry without WebGL.
+function makeSoftwareRenderer(ctx) {
+ const sample=[];
+ for(let i=0;i<points.length;i+=9){
+  const g=points[i+8], k=points[i+3];
+  const stride=g===0?(k===0?22:k===4?1:k===2?12:5):g===1?4:g===2?4:g===4?12:3;
+  if((i/9*2654435761>>>0)/4294967296 >= 1/stride)continue;
+  const phase=points[i+7], force=140+phase*30;
+  const x=Math.sin(phase*19),y=Math.sin(phase*8)*.6+.3,z=Math.cos(phase*13);
+  const r=force/Math.hypot(x,y,z);
+  sample.push(...points.slice(i,i+9),x*r,y*r,z*r);
+ }
+ const data=new Float32Array(sample);
+ const palettes=[
+  [[40,145,166],[99,222,255],[123,92,57],[163,211,230],[254,235,186],[255,56,152]],
+  [[70,145,207],[176,226,255],[113,112,134],[185,221,252],[241,251,255],[94,121,255]],
+  [[154,75,141],[255,189,149],[139,77,81],[244,198,211],[255,236,184],[255,107,148]]
+ ];
+ const extras=[[85,147,199],[238,158,65],[247,29,46],[20,23,37],[255,182,123]];
+ for(const p of palettes)p.push(...extras);
+ const smooth=(a,b,t)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)};
+ let frame;
+ return function render(v){
+  const w=canvas.width,h=canvas.height;
+  if(!w||!h)return;
+  if(!frame||frame.width!==w||frame.height!==h)frame=ctx.createImageData(w,h);
+  const pixels=frame.data;
+  for(let i=0;i<pixels.length;i+=4){pixels[i]=2;pixels[i+1]=4;pixels[i+2]=9;pixels[i+3]=255}
+  const colors=palettes[v.theme],t=v.time,unit=h/(2*v.zoom);
+  const blast=smooth(0,1.4,v.finale)*(1-smooth(4,6.5,v.finale));
+  const dim=1-.83*smooth(.45,1.5,v.finale)*(1-smooth(3.8,6.5,v.finale));
+  const sa=t*.36-1,flip=Math.cos(sa)/Math.sqrt(Math.cos(sa)**2+.015),scale=Math.min(1,Math.max(.58,v.aspect*1.04));
+  const radius=Math.min(232,v.aspect*v.zoom-35);
+  const sleigh=Math.sin(sa)*Math.max(15,Math.min(190,v.aspect*v.zoom-155*scale));
+  for(let i=0;i<data.length;i+=12){
+   let x=data[i],y=data[i+1],z=data[i+2],a=0;
+   const k=data[i+3],tone=data[i+4],birth=data[i+6],phase=data[i+7],g=data[i+8];
+   if(k===4&&!v.lamps)continue;
+   let brightness=.32+.78*tone;
+   if(g===0){
+    const f=smooth(0,1.2,v.growth-birth),open=1-f;
+    a= k<1.5&&y>228?0:v.angle;
+    if(open>0){
+     const twist=open*(5+v.growth*.12),r=1+2.1*open;
+     const u=x*Math.cos(twist)+z*Math.sin(twist);
+     z=(z*Math.cos(twist)-x*Math.sin(twist))*r;x=u*r;
+     y=y*f+(-235+phase*12)*open;
+    }
+    if(blast>0){x+=data[i+9]*blast;y+=(data[i+10]-Math.max(0,v.finale-1.6)*26)*blast;z+=data[i+11]*blast}
+    brightness*=dim*Math.max(f,open*.22)*(k===0?.59:1.12);
+   }else if(g===1){
+    x=x*v.spread+Math.sin(t*.62+phase)*22;
+    y=((y+250-t*(13+tone*18))%610+610)%610-250;brightness*=.75;
+   }else if(g===2){
+    a=t*(.22+birth*.035);y+=Math.sin(t*.6+phase)*9;
+    brightness*=.15+Math.max(0,Math.cos(phase-t*1.2-birth*2))**9;
+   }else if(g===3){
+    if(phase>.5){x+=Math.sin(t*10.5+phase)*3.2;y+=Math.cos(t*10.5+phase)*3}
+    x=x*scale*flip+sleigh;y=y*scale+132+Math.sin(sa*2)*22;z+=Math.cos(sa)*45;
+   }else if(g===4){
+    x+=Math.sin(phase*17)*285*v.spread+Math.sin(t*.27+phase)*18;
+    y+=((birth+260-t*(10+phase%6))%610+610)%610-260;z=Math.sin(phase*7)*180;brightness*=.35;
+   }else if(g===5){
+    const b=t*.4-birth*.24+2.1,s=Math.sin(b),c=Math.cos(b),u=x;
+    x=s*radius+x*c+z*s;z=c*55-u*s+z*c;y-=193;brightness*=smooth(.2,1.5,v.growth);
+   }else{
+    const age=(t*.34+birth)%1,b=t*.4+2.1;
+    x=x*(2+age*6)+Math.sin(b)*radius+12*Math.cos(b)-age*15;
+    y=y*(2+age*6)-160+age*38;z+=Math.cos(b)*55-12*Math.sin(b);brightness*=.28*(1-age);
+   }
+   const wx=x*Math.cos(a)+z*Math.sin(a),wz=z*Math.cos(a)-x*Math.sin(a);
+   const depth=850/(850-(y*.099833+wz*.995004));
+   const px=w*.5+wx*depth*unit,py=h*(1-v.frameShift)*.5-(y*.995004-wz*.099833-26)*depth*unit;
+   if(px<1||py<1||px>=w-2||py>=h-2)continue;
+   const ix=px|0,iy=py|0,dx=px-ix,dy=py-iy;
+   const rgb=colors[k]||colors[6];
+   brightness*=Math.min(1.25,.82+wz/630)*Math.min(1.7,Math.max(.6,data[i+5]*depth))*(k===4?2:1.25);
+   const idx=(iy*w+ix)*4;
+   for(let j=0;j<3;j++){
+    const b=rgb[j]*brightness;
+    pixels[idx+j]+=b*(1-dx)*(1-dy);
+    pixels[idx+4+j]+=b*dx*(1-dy);
+    pixels[idx+w*4+j]+=b*(1-dx)*dy;
+    pixels[idx+w*4+4+j]+=b*dx*dy;
+   }
+  }
+  ctx.putImageData(frame,0,0);
+ };
+}
 const vertex=`
 attribute vec3 position;attribute float role;attribute float tone;attribute float size;attribute float birth;attribute float phase;attribute float group;
 uniform float angle,time,growth,aspect,zoom,dpr,theme,lamps,wish,pixelScale,spread,finale,frameShift;
@@ -430,17 +521,21 @@ void main(){vec2 p=gl_PointCoord-.5;float r=length(p)*2.;if(r>1.)discard;
  if(kind>3.5&&kind<4.5)a+=max(0.,1.-r*4.)*.45;
  gl_FragColor=vec4(color*a*alpha,1.);}`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const uniforms={};
+const render2d=gl?null:makeSoftwareRenderer(ctx2d);
+if(gl){
 const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
 if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
 gl.useProgram(program);
 const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points),gl.STATIC_DRAW);
 for(const [name,n,offset] of [["position",3,0],["role",1,3],["tone",1,4],["size",1,5],["birth",1,6],["phase",1,7],["group",1,8]]){const at=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,n,gl.FLOAT,false,36,offset*4)}
 gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.clearColor(.008,.014,.035,1);
-const uniforms={};for(const key of ["angle","time","growth","aspect","zoom","dpr","theme","lamps","wish","pixelScale","spread","finale","frameShift"])uniforms[key]=gl.getUniformLocation(program,key);
+for(const key of ["angle","time","growth","aspect","zoom","dpr","theme","lamps","wish","pixelScale","spread","finale","frameShift"])uniforms[key]=gl.getUniformLocation(program,key);
+}
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let rotation=-.38,spinning=!reduced,theme=0,lamps=true,start=0,last=0,elapsed=reduced?8:0,wishAt=-10,drag=null,pointerMove=0,blastAt=-100,autoBurst=false,dirty=true;
 let view={w:1,h:1,dpr:1,zoom:325};
-function resize(){dirty=true;const r=canvas.getBoundingClientRect();view={w:r.width,h:r.height,dpr:Math.min(2,devicePixelRatio||1),zoom:Math.max(306,175/(r.width/r.height)),shift:.055};canvas.width=Math.round(r.width*view.dpr);canvas.height=Math.round(r.height*view.dpr);gl.viewport(0,0,canvas.width,canvas.height)}
+function resize(){dirty=true;const r=canvas.getBoundingClientRect();view={w:r.width,h:r.height,dpr:Math.min(gl?1.25:1,devicePixelRatio||1),zoom:Math.max(306,175/(r.width/r.height)),shift:.055};canvas.width=Math.round(r.width*view.dpr);canvas.height=Math.round(r.height*view.dpr);if(gl)gl.viewport(0,0,canvas.width,canvas.height)}
 new ResizeObserver(resize).observe(canvas);resize();
 const palettes=["Electric frost","Glacier","Rose quartz"];
 
@@ -529,10 +624,11 @@ function draw(ms){
  advanceShow(dt);
  const finale=elapsed-blastAt;
  const growth=(elapsed-start)*3,treeFinale=finale*3;
- gl.clear(gl.COLOR_BUFFER_BIT);
+ if(gl)gl.clear(gl.COLOR_BUFFER_BIT);
  const values={angle:rotation,time:elapsed,growth,aspect:view.w/view.h,zoom:view.zoom,frameShift:view.shift,dpr:view.dpr,theme,lamps:lamps?1:0,wish:(elapsed-wishAt)/2,pixelScale:Math.min(1.3,view.h/900*355/view.zoom),spread:Math.max(.68,Math.min(1.38,view.w/view.h)),finale:treeFinale<7?treeFinale:-1};
- for(const key in values)gl.uniform1f(uniforms[key],values[key]);
+ if(gl){for(const key in values)gl.uniform1f(uniforms[key],values[key]);
  gl.drawArrays(gl.POINTS,0,points.length/9);
+ }else render2d(values);
  fx.draw(elapsed,finale<7?finale:-1,view,lamps,growth);
  sourcePanel.update(dt, spinning && !reduced, theme);
  if(elapsed-wishAt>6)document.querySelector("#toast").textContent="";

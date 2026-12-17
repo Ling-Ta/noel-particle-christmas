@@ -11,7 +11,9 @@ An interactive particle Christmas tree, with snow, gifts and fireworks. Runs off
 ## Run
 
 - **Windows:** Download `Noel-Particle-Christmas.exe` from Releases or [portable/](portable/), then double-click it. Requires Windows 10/11 x64, .NET Framework 4.8+ and [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/). The EXE is unsigned; SHA-256 checksums are included.
-- **Browser:** Download [Noel-Particle-Christmas.html](https://github.com/Ling-Ta/noel-particle-christmas/releases/latest/download/Noel-Particle-Christmas.html) and open it locally. A WebGL-capable browser is required. You can also open `index.html` from a copy of this repository.
+- **Browser:** Download [Noel-Particle-Christmas.html](https://github.com/Ling-Ta/noel-particle-christmas/releases/latest/download/Noel-Particle-Christmas.html) and open it locally. If WebGL is unavailable, the app switches to a lighter Canvas 2D scene. You can also open `index.html` from a copy of this repository.
+
+This release reduces rendering load on older laptops with integrated graphics, especially during fireworks on high-DPI screens. Tested on Intel Iris Xe.
 
 ## Controls
 

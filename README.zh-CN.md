@@ -11,7 +11,9 @@
 ## 运行
 
 - **Windows：**从 Releases 或 [portable/](portable/) 下载 `Noel-Particle-Christmas.exe`，双击打开。需要 Windows 10/11 64 位、.NET Framework 4.8+ 和 [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)。EXE 未签名，附有 SHA-256 校验值。
-- **浏览器：**下载 [Noel-Particle-Christmas.html](https://github.com/Ling-Ta/noel-particle-christmas/releases/latest/download/Noel-Particle-Christmas.html)，用支持 WebGL 的浏览器打开。也可以下载整个仓库，打开 `index.html`。
+- **浏览器：**下载 [Noel-Particle-Christmas.html](https://github.com/Ling-Ta/noel-particle-christmas/releases/latest/download/Noel-Particle-Christmas.html)，用浏览器打开。若 WebGL 无法启动，会自动切换到粒子较少的 Canvas 2D 模式。也可以下载整个仓库，打开 `index.html`。
+
+新版降低了高分屏下的渲染负担，改善了较早款核显笔记本播放烟花时的流畅度。已在 Intel Iris Xe 核显上测试。
 
 ## 操作
 
